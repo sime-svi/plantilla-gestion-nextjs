@@ -1,0 +1,56 @@
+# Dependencias
+/node_modules
+/.pnp
+.pnp.*
+
+# Next.js
+/.next/
+/out/
+next-env.d.ts
+
+# Build, cobertura y caché de TypeScript
+/build
+/coverage
+*.tsbuildinfo
+
+# Cliente de Prisma generado: se regenera con `pnpm prisma generate`
+/src/generated/
+
+# Variables de entorno: solo se versiona la plantilla .env.example
+.env
+.env.*
+!.env.example
+
+# Resultados de Playwright
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# Sistema operativo y editores
+.DS_Store
+Thumbs.db
+*.pem
+# Metadatos que Windows añade a los archivos copiados a WSL
+*:Zone.Identifier
+
+# Vercel
+.vercel
+
+# Configuración local de Claude Code de cada persona
+.claude/settings.local.json
+
+# Resultados de las pruebas de extremo a extremo (Playwright)
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+
+# Paquetes para llevar al servidor (pnpm empaquetar)
+*.tar.gz

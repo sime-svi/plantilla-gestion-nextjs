@@ -1,0 +1,20 @@
+# Finales de línea LF en todo el repositorio: el proyecto se edita desde WSL y Windows,
+# y sin esto Git mezclaría CRLF y LF y los diffs mostrarían archivos enteros cambiados.
+* text=auto eol=lf
+
+# Los scripts que solo se ejecutan en Windows necesitan CRLF.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Binarios: sin conversión de finales de línea ni diff de texto.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.pdf binary
+*.zip binary
+*.woff binary
+*.woff2 binary

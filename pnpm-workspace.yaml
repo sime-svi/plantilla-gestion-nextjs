@@ -1,0 +1,14 @@
+# pnpm 10 no ejecuta los scripts de instalación de las dependencias salvo que se autoricen aquí.
+onlyBuiltDependencies:
+  - "@prisma/engines"
+  - esbuild
+  - prisma
+ignoredBuiltDependencies:
+  - sharp
+  - unrs-resolver
+
+# Versiones forzadas de dependencias indirectas con fallos de seguridad conocidos, cuando ninguna
+# versión de quien las usa trae ya el arreglo. Se quitan cuando lo traiga.
+overrides:
+  # GHSA-g3hv-75wg-m249 (denegación de servicio con patrones glob); la usa ESLint 10.
+  "minimatch@>=7.0.0 <11.0.1": "^11.0.4"

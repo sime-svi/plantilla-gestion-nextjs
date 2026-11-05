@@ -1,0 +1,40 @@
+# Servicios para desarrollo. Producción tendrá su propio compose.
+# Los valores por defecto sirven tal cual; si un puerto está ocupado en tu máquina,
+# cámbialo en tu .env (POSTGRES_PORT y DATABASE_URL), nunca aquí.
+services:
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-plantilla}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-plantilla}
+      POSTGRES_DB: ${POSTGRES_DB:-plantilla}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      # Desde PostgreSQL 18 el volumen se monta en /var/lib/postgresql (no en .../data):
+      # la imagen guarda los datos en una subcarpeta por versión para facilitar las actualizaciones.
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Buzón de pruebas: recoge los correos que envía la aplicación y los enseña en el navegador
+  # (http://localhost:8025), sin que salgan a internet. Es opcional: no arranca con `pnpm db:up`,
+  # sino con `pnpm mail:up`, y la aplicación lo usa con EMAIL_DRIVER=smtp (detalles en .env.example).
+  mail:
+    image: axllent/mailpit:v1.32.0
+    profiles: ["mail"]
+    restart: unless-stopped
+    environment:
+      # Sin esto, Mailpit busca el nombre de quien le envía (DNS inverso) y, desde Docker, esa
+      # consulta tarda unos 6 segundos en fallar: cada correo haría esperar a quien guarda.
+      MP_SMTP_DISABLE_RDNS: "true"
+    ports:
+      - "${MAILPIT_SMTP_PORT:-1025}:1025"
+      - "${MAILPIT_UI_PORT:-8025}:8025"
+
+volumes:
+  db-data:

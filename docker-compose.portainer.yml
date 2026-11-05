@@ -1,0 +1,157 @@
+# Stack de producción para Portainer (ADR-010; guía en docs/despliegue.md).
+#
+# Tres servicios: la aplicación, su PostgreSQL y las copias diarias de esa base
+# de datos. Vale con Docker Swarm y sin él: cada modo usa lo suyo e ignora lo
+# del otro (`deploy` solo lo lee Swarm).
+#
+# 1. En el servidor, en la carpeta del código:  docker build -t plantilla-app:<versión> .
+# 2. En Portainer: Stacks → Add stack → pegar este archivo y definir en
+#    «Environment variables» las variables ${...}. Ningún valor va aquí: sin las
+#    marcadas «Falta …», Portainer no despliega el stack.
+# 3. Al arrancar, la aplicación aplica sola las migraciones pendientes.
+#
+# Los servicios se llaman plantilla-…: con Swarm, cada servicio recibe su
+# nombre corto como alias en todas sus redes, también en la del proxy, que
+# comparten las demás aplicaciones del servidor. Con `app` o `db`, uno podría
+# resolver el servicio de otro.
+
+# Por si el `docker stack deploy` de Portainer es antiguo (desde Docker 24 ya no
+# hace falta); Docker Compose avisa de que sobra y la ignora.
+version: "3.8"
+
+# Con Swarm, todo en el nodo manager: ahí se construye la imagen y ahí quedan
+# los volúmenes (un volumen es de un nodo y la base de datos no puede cambiar
+# de nodo). Sin Swarm no hace nada.
+x-despliegue: &despliegue
+  placement:
+    constraints:
+      - node.role == manager
+
+services:
+  plantilla-app:
+    image: plantilla-app:${VERSION_APP:?Falta VERSION_APP, la etiqueta de la imagen}
+    restart: unless-stopped
+    depends_on:
+      - plantilla-db
+    environment:
+      NODE_ENV: production
+      # Contraseña sin caracteres especiales, o codificada para URL.
+      DATABASE_URL: postgresql://plantilla:${POSTGRES_PASSWORD:?Falta POSTGRES_PASSWORD}@plantilla-db:5432/plantilla
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?Falta BETTER_AUTH_SECRET (openssl rand -base64 32)}
+      BETTER_AUTH_URL: https://${APP_DOMINIO:?Falta APP_DOMINIO, el dominio de la aplicación}
+      # Correo: console (no envía nada) mientras no se configure SMTP.
+      EMAIL_DRIVER: ${EMAIL_DRIVER:-console}
+      EMAIL_FROM: ${EMAIL_FROM:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+    # Sin `ports`: el proxy del servidor (Nginx Proxy Manager o Traefik) llega a
+    # la aplicación por su red, como plantilla-app:3000.
+    networks:
+      - default
+      - proxy
+    # Solo en un VPS con Traefik: quita los # de este bloque y del de
+    # `deploy.labels`, y define APP_DOMINIO, TRAEFIK_ENTRYPOINT y
+    # TRAEFIK_CERTRESOLVER. Traefik sin Swarm lee estas etiquetas; con Swarm, las
+    # de `deploy`. Con Nginx Proxy Manager sobran: el proxy se configura en su web.
+    # labels: &etiquetas-traefik
+    #   traefik.enable: "true"
+    #   traefik.docker.network: ${PROXY_RED}
+    #   traefik.swarm.network: ${PROXY_RED}
+    #   traefik.http.routers.plantilla.rule: "Host(`${APP_DOMINIO}`)"
+    #   traefik.http.routers.plantilla.entrypoints: ${TRAEFIK_ENTRYPOINT}
+    #   traefik.http.routers.plantilla.tls: "true"
+    #   traefik.http.routers.plantilla.tls.certresolver: ${TRAEFIK_CERTRESOLVER}
+    #   traefik.http.services.plantilla.loadbalancer.server.port: "3000"
+    deploy:
+      <<: *despliegue
+      # labels: *etiquetas-traefik
+
+  plantilla-db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: plantilla
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Falta POSTGRES_PASSWORD}
+      POSTGRES_DB: plantilla
+    volumes:
+      # Desde PostgreSQL 18, el volumen va en /var/lib/postgresql (no en .../data).
+      - datos-db:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U plantilla -d plantilla"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    # Tiempo para que PostgreSQL se pare limpio al reiniciar o actualizar.
+    stop_grace_period: 1m
+    deploy: *despliegue
+
+  # Copias de la base de datos: una al arrancar y otra cada día a COPIAS_HORA
+  # (hora de Madrid), en el volumen `copias-db`, borrando las de más de
+  # COPIAS_DIAS días. Formato «custom» de pg_dump: se restaura con pg_restore
+  # desde este mismo contenedor (docs/despliegue.md).
+  plantilla-copias:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    depends_on:
+      - plantilla-db
+    environment:
+      PGHOST: plantilla-db
+      PGUSER: plantilla
+      PGDATABASE: plantilla
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Falta POSTGRES_PASSWORD}
+      TZ: Europe/Madrid
+      COPIAS_HORA: ${COPIAS_HORA:-03:30}
+      COPIAS_DIAS: ${COPIAS_DIAS:-14}
+    volumes:
+      - copias-db:/copias
+      # La imagen de PostgreSQL declara este volumen; aquí no se usa.
+      - type: tmpfs
+        target: /var/lib/postgresql
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        copia() {
+          f="/copias/plantilla-$$(date +%Y-%m-%d_%H%M).dump"
+          if pg_dump --format=custom --file="$$f.parcial"; then
+            mv "$$f.parcial" "$$f"
+            echo "[copias] $$(date '+%F %T') hecha $$f ($$(du -h "$$f" | cut -f1))"
+          else
+            rm -f "$$f.parcial"
+            echo "[copias] $$(date '+%F %T') ERROR: no se ha podido hacer la copia" >&2
+          fi
+          find /copias -name 'plantilla-*.dump' -mtime +"$$COPIAS_DIAS" -print -delete | sed 's/^/[copias] borrada /'
+          find /copias -name '*.parcial' -mmin +60 -delete
+        }
+        until pg_isready -q; do sleep 5; done
+        copia
+        while true; do
+          ahora=$$(date +%s)
+          siguiente=$$(date -d "$$COPIAS_HORA" +%s)
+          [ "$$siguiente" -gt "$$ahora" ] || siguiente=$$((siguiente + 86400))
+          sleep $$((siguiente - ahora))
+          copia
+        done
+    healthcheck:
+      # Sana si hay una copia de menos de 26 horas.
+      test: ["CMD-SHELL", "find /copias -name 'plantilla-*.dump' -mmin -1560 | grep -q ."]
+      interval: 5m
+      timeout: 10s
+      start_period: 10m
+      retries: 3
+    deploy: *despliegue
+
+networks:
+  default:
+    # Para poder lanzar herramientas puntuales contra la base de datos (crear el
+    # primer administrador, restaurar una copia) también con Swarm.
+    attachable: true
+  proxy:
+    external: true
+    name: ${PROXY_RED:?Falta PROXY_RED, la red del proxy (Nginx Proxy Manager o Traefik)}
+
+volumes:
+  datos-db:
+  copias-db:

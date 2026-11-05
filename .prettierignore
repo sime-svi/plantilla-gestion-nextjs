@@ -1,0 +1,8 @@
+# Generados o de terceros
+pnpm-lock.yaml
+src/generated/
+.next/
+coverage/
+
+# La documentación se escribe a mano: Prettier reformatearía tablas y listas en cada cambio.
+*.md

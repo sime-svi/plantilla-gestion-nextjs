@@ -1,0 +1,28 @@
+# Lo que no entra en la imagen al construirla (ADR-010).
+#
+# Fuera: lo que se genera dentro de la imagen (dependencias, compilados, cliente
+# de Prisma), los secretos y lo que no hace falta para compilar.
+
+# Dependencias y compilados
+node_modules
+.pnpm-store
+.next
+src/generated
+*.tsbuildinfo
+coverage
+
+# Secretos y configuración local
+.env
+.env.*
+!.env.example
+.claude
+
+# Paquetes para el servidor (pnpm empaquetar) y resultados de las pruebas
+*.tar.gz
+test-results
+playwright-report
+blob-report
+
+# Git y documentación: no hacen falta para construir
+.git
+docs
