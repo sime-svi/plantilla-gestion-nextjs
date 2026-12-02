@@ -4,7 +4,7 @@ Estado vigente del proyecto. `CLAUDE.md` lo carga en cada sesión, así que se m
 
 ## Estado actual
 
-- Proyecto: la plantilla base. Primera versión estable, `v1.0.0`, el 2026-11-05; la `v1.0.1` añade la licencia MIT.
+- Proyecto: la plantilla base. Primera versión estable, `v1.0.0`, el 2026-11-05; la `v1.0.1` añade la licencia MIT, y la `v1.1.0` (2026-12-02), el manual de cada proyecto en Notion.
 - Publicada en GitHub, `sime-svi/plantilla-gestion-nextjs`, como copia sin historial.
 - Fase 1 (arquitectura) cerrada el 2026-11-04: `v0.1.0`.
 - Fase 2 (scaffold y calidad base) cerrada el 2026-11-04: `v0.2.0`.
@@ -17,6 +17,7 @@ Estado vigente del proyecto. `CLAUDE.md` lo carga en cada sesión, así que se m
 - Fase 9 (uso de la plantilla) cerrada el 2026-11-05: `v1.0.0`. `pnpm nuevo-proyecto`, README y repaso de dependencias; sin Microsoft 365, que el usuario descartó.
 - Para crear un proyecto: `pnpm nuevo-proyecto ../mi-app "Mi App"` (README.md).
 - Hay login, menú lateral, tema claro/oscuro, gestión de usuarios (`/usuarios`, solo administradores) y Mi cuenta (`/cuenta`).
+- Manual en Notion: https://app.notion.com/p/42a961ab531c81389ee3dd4ab254175b (cómo se mantiene: `docs/manual-notion.md`).
 
 ## Fases de la plantilla
 

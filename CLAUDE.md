@@ -28,6 +28,7 @@ Antes de darla por hecha:
 3. Si se ha tomado o cambiado una decisión de arquitectura, escribe el ADR en `docs/decisiones/` y añádelo a su índice y a `MEMORY.md`.
 4. Si aparece un término técnico nuevo, añádelo a `docs/glosario.md`.
 5. Al final de cada sesión de trabajo, añade una entrada a la bitácora del mes (`docs/bitacora/AAAA-MM.md`): qué se hizo y qué queda.
+6. Si en la sesión ha cambiado algo relevante (fase, versión, algo que se nota al usar la aplicación, un proceso, una decisión, un despliegue o un aviso), actualiza el manual del proyecto en Notion; si aún no lo tiene, créalo. Cuándo, cómo y qué no va nunca: `docs/manual-notion.md`.
 
 Cuando una tarea cambia algo (código, configuración o documentación), tu mensaje final lleva estos cuatro bloques, en este orden:
 

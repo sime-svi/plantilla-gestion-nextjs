@@ -96,6 +96,7 @@ describe("archivos que se rehacen", () => {
       "## Estado actual",
       "",
       "- Fase 8 cerrada.",
+      "- Manual en Notion: https://app.notion.com/p/manual-de-la-plantilla",
       "",
       "## Fases de la plantilla",
       "",
@@ -115,6 +116,8 @@ describe("archivos que se rehacen", () => {
     const result = projectMemory(memory, info)
 
     expect(result).toContain("- Proyecto: Mi App, creado el 2026-11-05 desde la plantilla v1.0.0")
+    expect(result).toContain("- Manual en Notion: por crear (`docs/manual-notion.md`).")
+    expect(result).not.toContain("manual-de-la-plantilla")
     expect(result).not.toContain("Fase 8 cerrada")
     expect(result).toContain("## Fases\n\nCada fase tiene su plan")
     expect(result).not.toContain("1. Arquitectura.")

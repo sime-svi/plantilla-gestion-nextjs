@@ -93,7 +93,8 @@ export function projectMemory(memory: string, info: ProjectInfo): string {
 
 - Proyecto: ${info.nombre}, creado el ${info.fecha} desde la plantilla v${info.version} (\`pnpm nuevo-proyecto\`).
 - Trae de serie: entrar y salir, roles administrador y usuario, gestión de usuarios (\`/usuarios\`), Mi cuenta (\`/cuenta\`), menú lateral y tema claro/oscuro.
-- Siguiente: describir el proyecto en \`CLAUDE.md\` y \`README.md\`, y planificar la fase 1 (\`docs/fases/plantilla.md\`).`,
+- Manual en Notion: por crear (\`docs/manual-notion.md\`).
+- Siguiente: describir el proyecto en \`CLAUDE.md\` y \`README.md\`, crear su manual en Notion y planificar la fase 1 (\`docs/fases/plantilla.md\`).`,
   )
   const fasesHeading = result.match(/\n## (Fases[^\n]*)\n/)?.[1]
   if (!fasesHeading) throw new Error('No está la sección "## Fases"')
@@ -139,7 +140,7 @@ Registro de las sesiones de trabajo. Cada entrada lleva la fecha, qué se hizo y
 ## ${info.fecha}
 
 - Proyecto creado desde la plantilla v${info.version} con \`pnpm nuevo-proyecto\`.
-- Queda: describir el proyecto y planificar la fase 1.
+- Queda: describir el proyecto, crear su manual en Notion y planificar la fase 1.
 `,
   }
 }

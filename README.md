@@ -11,6 +11,7 @@ Punto de partida para aplicaciones web internas (paneles de gestión): Next.js 1
 - Tests unitarios, de integración y de extremo a extremo.
 - Despliegue en un VPS con Docker y Portainer (`docs/despliegue.md`).
 - Contexto para Claude Code: `CLAUDE.md`, `MEMORY.md`, decisiones (ADR), glosario, bitácora, permisos y hook de formato.
+- Un manual de cada proyecto en Notion, para leerlo de un vistazo, que Claude mantiene al día (`docs/manual-notion.md`).
 
 ## Crear un proyecto
 
@@ -36,7 +37,7 @@ pnpm db:up && pnpm db:migrate && pnpm db:seed
 pnpm dev
 ```
 
-y se describe el proyecto en `CLAUDE.md` («El proyecto») y en `README.md`.
+y se describe el proyecto en `CLAUDE.md` («El proyecto») y en `README.md`. En la primera sesión, Claude le crea su manual en Notion a partir de la plantilla del manual.
 
 ## Trabajar en la plantilla
 
